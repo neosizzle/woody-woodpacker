@@ -115,6 +115,21 @@ Instead of trying to load the binary ourselves, we will just smartly copy the gu
 
 All other irrelavant headers and sections will remain unchanged, this is where all the libc logic we would not want to tamper with.
 
+The stub binary formation will follow the following steps:
+1. Copy the ELF header of the old binary (guest) until the entry_point field and write the new entry point (which will be the end of the guests .text section, which originally was the start of the .text section)
+
+![stp1.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-04-18%20at%209.47.08%E2%80%AFPM.png)
+
+2. Copy the rest of the ELF header and copy the entire program header, but change the segment offsets of the segments after the code cave (the .text section of the best) to a value bigger value to fit the shellcode, key and padding for page alignment.
+
+![step2.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-04-18%20at%209.47.19%E2%80%AFPM.png)
+
+3. Encrypt the .text section (assuming ecrypted text section is the same length of the plaintext .text section) and copy it. Then copy the shellcode and the padding
+![step3.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-04-18%20at%209.47.39%E2%80%AFPM.png)
+
+4. Copy the rest of the program, be mindful of any offsets for the section headers since we added the shellcode.
+![step4.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-04-18%20at%209.47.54%E2%80%AFPM.png)
+
 
 ## Shellcode formation
 There will be a section of the shellcode where it will be empty space of 7 * 8 bytes. These bytes will be filled with data from the main program during stub creation. Each section of 8 bytes correspond to a variable which will be used to compute final offsets / values
