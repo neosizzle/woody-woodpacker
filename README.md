@@ -48,7 +48,7 @@ Essentially, when a repeating sequence is found, it will replace with the number
 
 These binary strings are special as repeating them in a string does not cause conflicts. HA owever it is not efficient as values like 101 are not used. The encoding is generated after Huffman Tree generation
 
-TODO: Arithmetic encoding image
+![AC.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-05-08%20at%2011.49.25%E2%80%AFPM.png)
 
 Above shows the splitting of the sequence 210 with known probabilities, we get a range of numbers, upper bound 0.712, lower bound 0.68. We can compute the binary representation that falls within this range with the least amount of data needed to encode the message. (Its 101101)
 
@@ -152,17 +152,18 @@ _decrypt_routine:
 
 However, in an exit routing by glibc further down the line, this value seems to be read and jumped to, causing a segfault:
 
-TODO: pic here of rdx write
+![rdx_write.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-05-08%20at%2011.03.17%E2%80%AFPM.png)
 
 > Notice how rax changes to an arbitrary value. This value here was in rdx.
 
-TODO: pic here of rdx diff
+![rdx_diff.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-05-08%20at%2011.04.29%E2%80%AFPM.png)
 
 > Left, normal rdx value, an address. Right, the rdx value that ended up segfauting the routine
 
 We can also see rdx being stored in another register when program executes, meaning the value of the register is read and will be used somewhere.
 
 TODO: pic here of rdx read
+![rdx_read.png](https://raw.githubusercontent.com/neosizzle/woody-woodpacker/refs/heads/main/pictures/Screenshot%202026-05-08%20at%2011.05.19%E2%80%AFPM.png)
 
 This suggests that rdx is volatile in this context and should be preserved by our shellcode.
 
